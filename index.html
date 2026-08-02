@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modifikace zbraní — Fallout 2d20</title>
+    <meta
+      name="description"
+      content="Katalog modifikací zbraní pro Fallout 2d20 s rychlým filtrováním a plánovačem sestavy."
+    />
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <header class="hlavicka">
+      <div class="obal hlavicka-obsah">
+        <div>
+          <div class="znacka-eyebrow">
+            <span class="formular-cislo">RB&#8209;77 / KATALOG DÍLŮ</span>
+          </div>
+          <h1 class="znacka">Modifikace zbraní</h1>
+          <p class="podtitulek">
+            Dílenský katalog pro Fallout 2d20. Filtruj podle slotu, složitosti
+            a perků, které tvá postava skutečně má — a slož si z toho celou zbraň.
+          </p>
+        </div>
+        <div class="hlavicka-nastroje">
+          <button
+            class="tlacitko"
+            id="prepinac-motivu"
+            type="button"
+            title="Přepnout světlý/tmavý režim"
+          >
+            Motiv
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="obal rozvrzeni">
+      <aside class="konzole" id="konzole" data-sbaleno="true" aria-label="Filtry">
+        <div class="blok blok--vzdy">
+          <div class="blok-telo">
+            <div class="pole">
+              <div class="hledani">
+                <input
+                  class="hledani-vstup"
+                  id="hledani"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Hledat modifikaci či účinek…"
+                  aria-label="Hledat v katalogu"
+                />
+                <span class="hledani-zkratka" id="hledani-zkratka">/</span>
+                <button
+                  class="hledani-smazat"
+                  id="hledani-smazat"
+                  type="button"
+                  hidden
+                  aria-label="Smazat hledání"
+                >
+                  &#10005;
+                </button>
+              </div>
+            </div>
+            <button class="tlacitko filtry-prepinac" id="prepinac-filtru" type="button">
+              Filtry
+            </button>
+          </div>
+        </div>
+
+        <section class="blok" id="blok-typy" hidden>
+          <div class="blok-hlava">
+            <span class="stitek">Typ zbraně</span>
+          </div>
+          <div class="blok-telo">
+            <div class="zetony" id="filtr-typy"></div>
+          </div>
+        </section>
+
+        <section class="blok">
+          <div class="blok-hlava">
+            <span class="stitek">Slot</span>
+            <button class="tlacitko" id="reset-kategorie" type="button">Vše</button>
+          </div>
+          <div class="blok-telo">
+            <div class="zetony" id="filtr-kategorie"></div>
+          </div>
+        </section>
+
+        <section class="blok">
+          <div class="blok-hlava">
+            <span class="stitek">Nároky</span>
+          </div>
+          <div class="blok-telo">
+            <div class="pole">
+              <div class="posuvnik-popis">
+                <span class="stitek">Složitost max.</span>
+                <span class="posuvnik-hodnota" id="slozitost-hodnota">6</span>
+              </div>
+              <input
+                class="posuvnik"
+                id="filtr-slozitost"
+                type="range"
+                min="1"
+                max="6"
+                value="6"
+                step="1"
+                aria-label="Nejvyšší složitost"
+              />
+            </div>
+            <div class="pole">
+              <span class="stitek">Vzácnost</span>
+              <div class="zetony" id="filtr-vzacnost"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="blok">
+          <div class="blok-hlava">
+            <span class="stitek">Moje perky</span>
+            <button class="tlacitko" id="reset-perky" type="button">Nula</button>
+          </div>
+          <div class="blok-telo">
+            <div class="pole" id="filtr-perky"></div>
+            <label class="prepinac">
+              <input type="checkbox" id="jen-dostupne" />
+              Jen to, co splňuji
+            </label>
+            <p class="napoveda">
+              Nastav stupně perků své postavy. Přepínač pak schová všechno, na co
+              zatím nemáš.
+            </p>
+          </div>
+        </section>
+
+        <section class="blok">
+          <div class="blok-hlava">
+            <span class="stitek">Účinky</span>
+            <button class="tlacitko" id="reset-ucinky" type="button">Vše</button>
+          </div>
+          <div class="blok-telo">
+            <div class="pole">
+              <span class="stitek">Mění hodnotu</span>
+              <div class="zetony" id="filtr-vlastnosti"></div>
+            </div>
+            <div class="pole">
+              <span class="stitek">Přidává vlastnost</span>
+              <div class="zetony" id="filtr-kvality"></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <main>
+        <div class="lista-vysledku">
+          <p class="pocitadlo" id="pocitadlo" aria-live="polite"></p>
+          <div class="lista-ovladace">
+            <label class="stitek" for="razeni">Řadit</label>
+            <select class="vyber" id="razeni">
+              <option value="kategorie">Podle slotu</option>
+              <option value="nazev">Podle názvu</option>
+              <option value="cena-vzestupne">Cena ↑</option>
+              <option value="cena-sestupne">Cena ↓</option>
+              <option value="vaha-vzestupne">Váha ↑</option>
+              <option value="slozitost-vzestupne">Složitost ↑</option>
+              <option value="slozitost-sestupne">Složitost ↓</option>
+            </select>
+            <button class="tlacitko" id="reset-vse" type="button">Zrušit filtry</button>
+          </div>
+        </div>
+
+        <div id="vysledky"></div>
+
+        <footer class="paticka">
+          <span id="paticka-zdroj"></span>
+          <span>Data jsou doslovný přepis tabulky — pravidla vykládá vypravěč.</span>
+        </footer>
+      </main>
+    </div>
+
+    <div class="dok" id="dok" data-otevreno="false">
+      <div class="obal">
+        <div class="dok-lista">
+          <div class="dok-souhrn" id="dok-souhrn"></div>
+          <button class="tlacitko" id="sdilet-sestavu" type="button">Odkaz</button>
+          <button class="tlacitko" id="vycistit-sestavu" type="button">Vyprázdnit</button>
+          <button
+            class="tlacitko tlacitko--hlavni"
+            id="prepinac-doku"
+            type="button"
+            aria-expanded="false"
+            aria-controls="dok-telo"
+          >
+            Sestava
+          </button>
+        </div>
+        <div class="dok-telo" id="dok-telo">
+          <div class="sloty" id="dok-sloty"></div>
+          <div class="dok-detail" id="dok-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="data/modifikace.js"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
